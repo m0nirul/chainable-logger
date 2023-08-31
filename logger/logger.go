@@ -1,31 +1,25 @@
 package logger
 
-import (
-	"fmt"
-)
+type LogEntry struct {
+	Level   string
+	Message string
+}
+
+type LogHandler func(entry LogEntry)
 
 type Logger struct {
-	middleware []func(string) string
+	handler LogHandler
 }
 
-func New() *Logger {
+func NewLogger(handler LogHandler) *Logger {
 	return &Logger{
-		middleware: []func(string) string{},
+		handler: handler,
 	}
 }
 
-func (l *Logger) Use(mw func(string) string) {
-	l.middleware = append(l.middleware, mw)
-}
-
-func (l *Logger) log(level string, msg string) {
-	processedMsg := msg
-	for _, mw := range l.middleware {
-		processedMsg = mw(processedMsg)
-	}
-	fmt.Printf("[%s] %s\n", level, processedMsg)
-}
-
-func (l *Logger) Info(msg string) {
-	l.log("INFO", msg)
+func (l *Logger) Log(level string, message string) {
+	l.handler(LogEntry{
+		Level:   level,
+		Message: message,
+	})
 }
