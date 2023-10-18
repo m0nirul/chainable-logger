@@ -1,25 +1,21 @@
+// Existing content of logger.go
+
 package logger
 
+// LogEntry represents a single log entry.
 type LogEntry struct {
-	Level   string
+	Level   LogLevel
 	Message string
 }
 
-type LogHandler func(entry LogEntry)
+// LogLevel is the enumeration for log levels.
+type LogLevel int
 
-type Logger struct {
-	handler LogHandler
-}
+const (
+	LevelInfo LogLevel = iota
+	LevelWarn
+	LevelError
+)
 
-func NewLogger(handler LogHandler) *Logger {
-	return &Logger{
-		handler: handler,
-	}
-}
-
-func (l *Logger) Log(level string, message string) {
-	l.handler(LogEntry{
-		Level:   level,
-		Message: message,
-	})
-}
+// NextMiddlewareFunc defines the type for middleware chaining.
+type NextMiddlewareFunc func(log LogEntry)
