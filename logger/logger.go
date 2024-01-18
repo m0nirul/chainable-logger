@@ -1,33 +1,29 @@
 package logger
 
-// LogEntry represents a log entry.
 type LogEntry struct {
-	Level   string
 	Message string
+	Level   int
+	Time    string
 }
 
-// LogHandler defines the signature for a logging middleware function.
-type LogHandler func(entry *LogEntry)
+type NextHandler func(entry LogEntry)
 
-// Logger is the main logger that processes log entries through middleware.
-type Logger struct {
-	middleware LogHandler
+type Middleware interface {
+	Process(entry LogEntry, next NextHandler)
 }
 
-// New creates a new logger instance.
-func New(handler LogHandler) *Logger {
-	return &Logger{
-		middleware: handler,
-	}
-}
+// ProcessChain processes the middleware chain for a given log entry
+func ProcessChain(entry LogEntry, middleware []Middleware) {
+	var next NextHandler
+	next = func(entry LogEntry) {}
 
-// Log processes a message and level through the middleware chain.
-func (l *Logger) Log(level, message string) {
-	entry := &LogEntry{
-		Level:   level,
-		Message: message,
+	for i := len(middleware) - 1; i >= 0; i-- {
+		current := middleware[i]
+		prevNext := next
+		next = func(entry LogEntry) {
+			current.Process(entry, prevNext)
+		}
 	}
-	if l.middleware != nil {
-		l.middleware(entry)
-	}
+
+	next(entry)
 }
