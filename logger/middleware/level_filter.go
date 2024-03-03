@@ -1,19 +1,19 @@
 package middleware
 
 import (
-	"github.com/example/chainable-logger/logger"
+	"github.com/your_org/chainable-logger/logger"
 )
 
-type LevelFilter struct {
-	MinLevel int
+type LevelFilterMiddleware struct {
+	MinLevel logger.LogLevel
 }
 
-func (l *LevelFilter) Process(entry logger.LogEntry, next logger.NextHandler) {
-	if entry.Level >= l.MinLevel {
+func NewLevelFilter(minLevel logger.LogLevel) *LevelFilterMiddleware {
+	return &LevelFilterMiddleware{MinLevel: minLevel}
+}
+
+func (m *LevelFilterMiddleware) Handle(entry *logger.LogEntry, next logger.NextHandler) {
+	if entry.Level >= m.MinLevel {
 		next(entry)
 	}
-}
-
-func NewLevelFilter(minLevel int) *LevelFilter {
-	return &LevelFilter{MinLevel: minLevel}
 }
