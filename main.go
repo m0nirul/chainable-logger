@@ -2,8 +2,14 @@ package main
 
 import (
 	"fmt"
+	"logger"
 )
 
 func main() {
-	fmt.Println("Welcome to Chainable Logger!")
+	log := logger.New()
+	
+	err := log.Log("info", "Test log without middleware")
+	if err != nil {
+		fmt.Println("Error:", err)
+	}
 }
