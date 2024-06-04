@@ -1,15 +1,18 @@
 package main
 
 import (
-	"fmt"
-	"logger"
+	"log"
+	"logger/middleware"
 )
 
 func main() {
-	log := logger.New()
-	
-	err := log.Log("info", "Test log without middleware")
+	fileLogger, err := middleware.NewFileLogger("app.log")
 	if err != nil {
-		fmt.Println("Error:", err)
+		log.Fatalf("Failed to initialize file logger: %v", err)
 	}
+	defer fileLogger.Close()
+
+	// Example logging
+	fileLogger.Log("Starting the application...")
+	fileLogger.Log("Application running...")
 }
