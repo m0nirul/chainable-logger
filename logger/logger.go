@@ -1,40 +1,46 @@
 package logger
 
 import (
-	"errors"
+	"sync"
 )
 
 type Logger struct {
 	middlewares []Middleware
+	lock        sync.Mutex
 }
 
-type Middleware func(next LogFunc) LogFunc
-type LogFunc func(level string, message string) error
+type Middleware func(string) string
 
-func New() *Logger {
+func NewLogger() *Logger {
 	return &Logger{
 		middlewares: []Middleware{},
 	}
 }
 
-func (l *Logger) Use(middleware Middleware) {
-	l.middlewares = append(l.middlewares, middleware)
+func (l *Logger) AddMiddleware(m Middleware) {
+	l.lock.Lock()
+	defer l.lock.Unlock()
+	l.middlewares = append(l.middlewares, m)
 }
 
-func (l *Logger) Log(level string, message string) error {
-	if len(l.middlewares) == 0 {
-		return errors.New("no middleware defined in the chain") // Safeguard against empty middleware chains
+func (l *Logger) Log(message string) {
+	l.lock.Lock()
+	defer l.lock.Unlock()
+
+	if l.middlewares == nil {
+		l.middlewares = []Middleware{} // Fix: Initialize middleware chain if nil
 	}
 
-	// Build middleware chain
-	final := func(level string, message string) error {
-		// Default behavior if no final handler exists
-		return nil
+	processedMessage := message
+	for _, m := range l.middlewares {
+		processedMessage = m(processedMessage)
 	}
 
-	for i := len(l.middlewares) - 1; i >= 0; i-- {
-		final = l.middlewares[i](final)
-	}
+	// Output the final processed message
+	output(processedMessage)
+}
 
-	return final(level, message)
+func output(message string) {
+	// Implementation for outputting log messages
+	println(message)
 }
