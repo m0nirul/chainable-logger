@@ -1,18 +1,16 @@
 package main
 
 import (
-	"log"
-	"logger/middleware"
+	"github.com/yourusername/chainable-logger/logger"
+	"github.com/yourusername/chainable-logger/logger/middleware"
 )
 
 func main() {
-	fileLogger, err := middleware.NewFileLogger("app.log")
-	if err != nil {
-		log.Fatalf("Failed to initialize file logger: %v", err)
-	}
-	defer fileLogger.Close()
+	log := logger.NewLogger(
+		middleware.ConsoleMiddleware,
+	)
 
-	// Example logging
-	fileLogger.Log("Starting the application...")
-	fileLogger.Log("Application running...")
+	log.Info("Application has started")
+	log.Warn("This is a warning")
+	log.Error("An error occurred")
 }
