@@ -1,46 +1,41 @@
 package logger
 
-import (
-	"sync"
-)
+import "github.com/chainable-logger/logger/middleware"
 
+// Logger represents the core logging structure
 type Logger struct {
-	middlewares []Middleware
-	lock        sync.Mutex
+	middlewares []middleware.Middleware
 }
 
-type Middleware func(string) string
-
-func NewLogger() *Logger {
+// New creates a new Logger instance
+func New() *Logger {
 	return &Logger{
-		middlewares: []Middleware{},
+		middlewares: []middleware.Middleware{},
 	}
 }
 
-func (l *Logger) AddMiddleware(m Middleware) {
-	l.lock.Lock()
-	defer l.lock.Unlock()
-	l.middlewares = append(l.middlewares, m)
+// Use adds a middleware to the chain
+func (l *Logger) Use(middleware middleware.Middleware) {
+	l.middlewares = append(l.middlewares, middleware)
 }
 
+// Log processes the message through all chained middleware
 func (l *Logger) Log(message string) {
-	l.lock.Lock()
-	defer l.lock.Unlock()
-
-	if l.middlewares == nil {
-		l.middlewares = []Middleware{} // Fix: Initialize middleware chain if nil
-	}
-
 	processedMessage := message
-	for _, m := range l.middlewares {
-		processedMessage = m(processedMessage)
+	for _, mw := range l.middlewares {
+		processedMessage = mw.Process(processedMessage)
+		if processedMessage == "" {
+			break // Stop processing if middleware returns an empty string
+		}
 	}
-
-	// Output the final processed message
-	output(processedMessage)
+	// Output the final processed message to the console or file
+	if processedMessage != "" {
+		l.output(processedMessage)
+	}
 }
 
-func output(message string) {
-	// Implementation for outputting log messages
-	println(message)
+// output handles the final logging output (placeholder implementation)
+func (l *Logger) output(message string) {
+	// Output logic would go here (e.g., printing to console or writing to a file)
+	fmt.Println(message)
 }

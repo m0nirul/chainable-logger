@@ -1,31 +1,27 @@
 package middleware
 
 import (
-	"log"
 	"os"
 )
 
+// FileLogger middleware writes logs to a specific file
 type FileLogger struct {
-	file   *os.File
-	logger *log.Logger
+	FilePath string
 }
 
-func NewFileLogger(filePath string) (*FileLogger, error) {
-	file, err := os.OpenFile(filePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+// NewFileLogger creates a new instance of FileLogger
+func NewFileLogger(filePath string) *FileLogger {
+	return &FileLogger{FilePath: filePath}
+}
+
+// Process writes the log message to the specified file
+func (f *FileLogger) Process(message string) string {
+	file, err := os.OpenFile(f.FilePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 	if err != nil {
-		return nil, err
+		return message // Log to console if file writing fails
 	}
-	return &FileLogger{
-		file:   file,
-		logger: log.New(file, "", log.LstdFlags),
-	}, nil
-}
+	defer file.Close()
 
-func (f *FileLogger) Log(entry string) error {
-	f.logger.Println(entry)
-	return nil
-}
-
-func (f *FileLogger) Close() error {
-	return f.file.Close()
+	file.WriteString(message + "\n") // Append the message to the log file
+	return message
 }
