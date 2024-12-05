@@ -1,16 +1,12 @@
 package main
 
 import (
-	"github.com/yourusername/chainable-logger/logger"
-	"github.com/yourusername/chainable-logger/logger/middleware"
+	"github.com/chainable-logger/logger"
+	"github.com/chainable-logger/logger/middleware"
 )
 
 func main() {
-	log := logger.NewLogger(
-		middleware.ConsoleMiddleware,
-	)
-
+	log := logger.NewLogger()
+	log.Use(middleware.NewTimestampMiddleware("").Process)
 	log.Info("Application has started")
-	log.Warn("This is a warning")
-	log.Error("An error occurred")
 }

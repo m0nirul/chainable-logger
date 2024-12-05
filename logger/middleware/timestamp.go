@@ -1,18 +1,25 @@
 package middleware
 
 import (
-	"fmt"
 	"time"
 
-	"github.com/yourusername/chainable-logger/logger"
+	"github.com/chainable-logger/logger"
 )
 
-// TimestampMiddleware adds a timestamp to the log entry.
-func TimestampMiddleware(next logger.LogHandler) logger.LogHandler {
-	return func(entry *logger.LogEntry) {
-		entry.Message = fmt.Sprintf("[%s] %s", time.Now().Format(time.RFC3339), entry.Message)
-		if next != nil {
-			next(entry)
-		}
+type TimestampMiddleware struct {
+	Format string
+}
+
+func NewTimestampMiddleware(format string) *TimestampMiddleware {
+	return &TimestampMiddleware{
+		Format: format,
 	}
+}
+
+func (t *TimestampMiddleware) Process(entry *logger.LogEntry) {
+	if t.Format == "" {
+		t.Format = time.RFC3339
+	}
+
+	entry.Timestamp = time.Now().Format(t.Format)
 }
