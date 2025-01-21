@@ -7,6 +7,12 @@ import (
 
 func main() {
 	log := logger.NewLogger()
-	log.Use(middleware.NewTimestampMiddleware("").Process)
-	log.Info("Application has started")
+
+	// Add the new EnvFilterMiddleware to the chain
+	log.Use(middleware.EnvFilterMiddleware)
+
+	// Example log entries
+	log.Info("Application started")
+	log.Debug("Debugging application")
+	log.Error("Application encountered an error")
 }
