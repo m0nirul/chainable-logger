@@ -1,35 +1,80 @@
-# Chainable Logger
+# chainable-logger
 
-Chainable Logger is a flexible and lightweight Go library for logging with support for customizable chained middleware. It enables developers to process, filter, and format log entries through middleware-style chaining, making it easy to extend and adjust logging behavior.
+chainable-logger is a flexible Go logging library with support for customizable chained middleware. It enables developers to efficiently process, filter, or format logs while supporting multiple outputs and levels.
 
 ## Features
-- Chainable middleware for log processing, filtering, or formatting.
-- Support for multiple log outputs and customizable log levels.
-- Built-in middleware for JSON formatting and rate limiting.
 
-## Installation
+- **Chainable Middleware:** Compose custom chains for log processing.
+- **Multiple Outputs:** Log to files, console, or any custom destination.
+- **Customizable Levels:** Control verbosity with fine-grained log levels.
+- **Built-in Middleware:** JSON formatting, timestamping, rate limiting, and more.
 
-```bash
-# Initialize and fetch dependencies
-go mod tidy
-```
+## Usage Examples
 
-## Usage Example
+### Basic Setup
+
 ```go
 package main
 
 import (
-	"github.com/example/chainable-logger"
+	"github.com/yourusername/chainable-logger/logger"
+	"github.com/yourusername/chainable-logger/logger/middleware"
 )
 
 func main() {
-	logger := chainablelogger.New()
-	logger.Info("This is a log message")
+	log := logger.NewLogger()
+	log.AddMiddleware(middleware.NewConsoleLogger())
+	log.Info("Hello, World!")
 }
 ```
 
-## Contributing
-Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
+### Using Middleware
+
+#### JSON Formatting Middleware
+
+Use the JSON formatter to structure logs.
+
+```go
+log.AddMiddleware(middleware.NewJSONFormatter())
+log.Info("Server started")
+```
+
+#### Level Filtering Middleware
+
+Filter logs to only include specific levels (e.g., error).
+
+```go
+log.AddMiddleware(middleware.NewLevelFilter("error"))
+log.Info("This will not be logged")
+log.Error("This will be logged")
+```
+
+#### Timestamp Middleware
+
+Prepend timestamps to logs.
+
+```go
+log.AddMiddleware(middleware.NewTimestampLogger())
+log.Info("Event occurred")
+```
+
+#### Environment-Based Filtering
+
+Use environment variables to control logging dynamically (e.g., `LOG_LEVEL=debug`).
+
+```go
+log.AddMiddleware(middleware.NewEnvFilter())
+log.Debug("Debug information")
+```
+
+### Contributing
+
+Contributions are welcome! Please see `CONTRIBUTING.md` for more information.
 
 ## License
-This project is licensed under the MIT License.
+
+This project is licensed under the MIT License. See the LICENSE file for details.
+
+---
+
+For detailed API documentation, visit [GoDoc](https://pkg.go.dev/github.com/yourusername/chainable-logger).
