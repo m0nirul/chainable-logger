@@ -1,41 +1,76 @@
 package logger
 
-import "github.com/chainable-logger/logger/middleware"
+import (
+	"fmt"
+	"os"
+)
 
-// Logger represents the core logging structure
+// Logger represents the main logging instance
+// Responsible for managing middleware and output
+
 type Logger struct {
-	middlewares []middleware.Middleware
+	middlewares []Middleware
+	outputs     []Output
+}
+
+// Middleware defines an interface for chainable log modifications
+// Each middleware processes and optionally transforms log entries
+
+type Middleware interface {
+	Process(entry LogEntry) LogEntry
+}
+
+// Output defines an interface for log output destinations
+// Each output is responsible for handling finalized log entries
+
+type Output interface {
+	Write(entry LogEntry) error
+}
+
+// LogEntry represents a single log entry
+// Includes relevant metadata such as level, message, and timestamp
+
+type LogEntry struct {
+	Level     string
+	Message   string
+	Timestamp string
 }
 
 // New creates a new Logger instance
 func New() *Logger {
 	return &Logger{
-		middlewares: []middleware.Middleware{},
+		middlewares: []Middleware{},
+		outputs:     []Output{},
 	}
 }
 
-// Use adds a middleware to the chain
-func (l *Logger) Use(middleware middleware.Middleware) {
-	l.middlewares = append(l.middlewares, middleware)
+// AddMiddleware appends a middleware to the Logger
+func (l *Logger) AddMiddleware(m Middleware) {
+	l.middlewares = append(l.middlewares, m)
 }
 
-// Log processes the message through all chained middleware
-func (l *Logger) Log(message string) {
-	processedMessage := message
-	for _, mw := range l.middlewares {
-		processedMessage = mw.Process(processedMessage)
-		if processedMessage == "" {
-			break // Stop processing if middleware returns an empty string
-		}
+// AddOutput appends an output to the Logger
+func (l *Logger) AddOutput(o Output) {
+	l.outputs = append(l.outputs, o)
+}
+
+// Log processes and outputs log entries
+func (l *Logger) Log(level, message string) {
+	entry := LogEntry{
+		Level:     level,
+		Message:   message,
+		Timestamp: fmt.Sprintf("%v", os.Time{}), // TODO: Replace with real timestamp
 	}
-	// Output the final processed message to the console or file
-	if processedMessage != "" {
-		l.output(processedMessage)
+
+	// Apply middleware processing
+	for _, middleware := range l.middlewares {
+		entry = middleware.Process(entry)
+	}
+
+	// Dispatch to outputs
+	for _, output := range l.outputs {
+		_ = output.Write(entry)
 	}
 }
 
-// output handles the final logging output (placeholder implementation)
-func (l *Logger) output(message string) {
-	// Output logic would go here (e.g., printing to console or writing to a file)
-	fmt.Println(message)
-}
+// Example middleware and output implementations omitted.
