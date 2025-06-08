@@ -6,13 +6,14 @@ import (
 )
 
 func main() {
-	log := logger.NewLogger()
+	log := logger.New()
 
-	// Add the new EnvFilterMiddleware to the chain
-	log.Use(middleware.EnvFilterMiddleware)
+	levelFilter := &middleware.LevelFilter{}
+	if err := levelFilter.SetMinLevel(logger.Info); err != nil {
+		panic("Failed to set minimum log level: " + err.Error())
+	}
 
-	// Example log entries
-	log.Info("Application started")
-	log.Debug("Debugging application")
-	log.Error("Application encountered an error")
+	log.Use(levelFilter)
+	log.Info("This is an info message.")
+	log.Debug("This debug message will not appear.")
 }
