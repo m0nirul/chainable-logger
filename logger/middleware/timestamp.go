@@ -2,24 +2,13 @@ package middleware
 
 import (
 	"time"
-
-	"github.com/chainable-logger/logger"
+	"logger" // Updated import to reflect the main logger package
 )
 
-type TimestampMiddleware struct {
-	Format string
-}
-
-func NewTimestampMiddleware(format string) *TimestampMiddleware {
-	return &TimestampMiddleware{
-		Format: format,
+// Middleware to add current timestamp to LogEntry
+func TimestampMiddleware(next logger.Handler) logger.Handler {
+	return func(entry logger.LogEntry) {
+		entry.Time = time.Now().UTC().Format(time.RFC3339)
+		next(entry)
 	}
-}
-
-func (t *TimestampMiddleware) Process(entry *logger.LogEntry) {
-	if t.Format == "" {
-		t.Format = time.RFC3339
-	}
-
-	entry.Timestamp = time.Now().Format(t.Format)
 }
